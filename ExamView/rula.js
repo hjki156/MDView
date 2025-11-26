@@ -3,9 +3,11 @@ const BORDER_LS = 15
 // Pre-compiled regex patterns for better performance
 const REGEX_BACKSLASH_START = /^\\/
 const REGEX_EXAM_TOP = /^\\exam-top\{(.*?)\}\{(.*?)\}/
+const REGEX_CENTER_START = /^\n\\exam-center/
 const REGEX_CENTER = /^\\center\{(.*?)\}/
 const REGEX_OPTIONS_START = /^\n[A-Z]\. /
 const REGEX_OPTIONS = /^([A-Z]\. .*?(?:\n|$))+/
+const REGEX_SINGLE_OPTION_START = /^[A-Z]/
 const REGEX_SINGLE_OPTION = /^[A-Z]\. ([^\n]+)/
 const REGEX_2RD_LISTS_START = /^\n\(\d+\) /
 const REGEX_2RD_LISTS = /^(\(\d+\) .*?(?:\n|$))+/
@@ -42,7 +44,7 @@ const examCenter = {
 	name: 'exam-center',
 	level: 'inline',
 	start(src) {
-		return src.match(REGEX_BACKSLASH_START)?.index
+		return src.match(REGEX_CENTER_START)?.index
 	},
 	tokenizer(src, tokens) {
 		const match = REGEX_CENTER.exec(src)
@@ -82,8 +84,6 @@ const examOptions = {
 		return `<ol class="exam-options">${this.parser.parseInline(token.tokens)}\n</ol>`
 	}
 }
-
-const REGEX_SINGLE_OPTION_START = /^[A-Z]/
 
 const examSingleOption = {
 	name: 'exam-singleOption',
