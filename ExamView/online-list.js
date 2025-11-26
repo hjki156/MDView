@@ -33,6 +33,7 @@ function handleSelected(e) {
 	}).then(data => {
 		document.getElementById('content').innerHTML = marked.parse(data)
 		// Use the shared helper function defined in index.js
+		// Note: This file must be loaded after index.js (see index.html script loading order)
 		attachCollapseListeners()
 	}).catch(err => {
 		console.error(err)
