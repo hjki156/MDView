@@ -1,14 +1,31 @@
 const BORDER_LS = 15
 
+// Pre-compiled regex patterns for better performance
+const REGEX_BACKSLASH_START = /^\\/
+const REGEX_EXAM_TOP = /^\\exam-top\{(.*?)\}\{(.*?)\}/
+const REGEX_CENTER_START = /^\n\\exam-center/
+const REGEX_CENTER = /^\\center\{(.*?)\}/
+const REGEX_OPTIONS_START = /^\n[A-Z]\. /
+const REGEX_OPTIONS = /^([A-Z]\. .*?(?:\n|$))+/
+const REGEX_SINGLE_OPTION_START = /^[A-Z]/
+const REGEX_SINGLE_OPTION = /^[A-Z]\. ([^\n]+)/
+const REGEX_2RD_LISTS_START = /^\n\(\d+\) /
+const REGEX_2RD_LISTS = /^(\(\d+\) .*?(?:\n|$))+/
+const REGEX_2RD_LIST_NUMBER = /\((\d+)\)/
+const REGEX_2RD_LIST_SINGLE_START = /^\(\d+\)/
+const REGEX_2RD_LIST_SINGLE = /^\(\d+\) ([^\n]+)/
+const REGEX_EXAM_ESSAY = /^\\exam-essay\{(.*?)\}/
+const REGEX_BEGIN_START = /^\\begin/
+const REGEX_SECTION_CLASS = /^\\begin\{(.*?)\}([\S\s]*?)\\end\{\1\}/
+
 const examTopDesc = {
 	name: 'exam-top',
 	level: 'inline',
 	start(src) {
-		return src.match(/^\\/)?.index
+		return src.match(REGEX_BACKSLASH_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^\\exam-top\{(.*?)\}\{(.*?)\}/
-		const match = rule.exec(src)
+		const match = REGEX_EXAM_TOP.exec(src)
 		if (match) {
 			return {
 				type: 'exam-top',
@@ -27,11 +44,10 @@ const examCenter = {
 	name: 'exam-center',
 	level: 'inline',
 	start(src) {
-		return src.match(/^\n\\exam-center/)?.index
+		return src.match(REGEX_CENTER_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^\\center\{(.*?)\}/
-		const match = rule.exec(src)
+		const match = REGEX_CENTER.exec(src)
 		if (match) {
 			return {
 				type: 'exam-center',
@@ -49,11 +65,10 @@ const examOptions = {
 	name: 'exam-options',
 	level: 'block',
 	start(src) {
-		return src.match(/^\n[A-Z]\. /)?.index
+		return src.match(REGEX_OPTIONS_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^([A-Z]\. .*?(?:\n|$))+/
-		const match = rule.exec(src)
+		const match = REGEX_OPTIONS.exec(src)
 		if (match) {
 			const token = {
 				type: 'exam-options',
@@ -74,11 +89,10 @@ const examSingleOption = {
 	name: 'exam-singleOption',
 	level: 'inline',
 	start(src) {
-		return src.match(/^[A-Z]/)?.index
+		return src.match(REGEX_SINGLE_OPTION_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^[A-Z]\. ([^\n]+)/
-		const match = rule.exec(src)
+		const match = REGEX_SINGLE_OPTION.exec(src)
 		if (match) {
 			const choice = match[1].trim()
 			return {
@@ -100,17 +114,16 @@ const exam2rdLists = {
 	name: 'exam-2rd-lists',
 	level: 'block',
 	start(src) {
-		return src.match(/^\n\(\d+\) /)?.index
+		return src.match(REGEX_2RD_LISTS_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^(\(\d+\) .*?(?:\n|$))+/
-		const match = rule.exec(src)
+		const match = REGEX_2RD_LISTS.exec(src)
 		if (match) {
 			const token = {
 				type: 'exam-2rd-lists',
 				raw: match[0],
 				text: match[0].trim(),
-				start: match[0].match(/\((\d+)\)/)[1],
+				start: match[0].match(REGEX_2RD_LIST_NUMBER)[1],
 				tokens: []
 			}
 			this.lexer.inline(token.text, token.tokens)
@@ -126,11 +139,10 @@ const exam2rdListSingle = {
 	name: 'exam-2rd-list-single',
 	level: 'inline',
 	start(src) {
-		return src.match(/^\(\d+\)/)?.index
+		return src.match(REGEX_2RD_LIST_SINGLE_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^\(\d+\) ([^\n]+)/
-		const match = rule.exec(src)
+		const match = REGEX_2RD_LIST_SINGLE.exec(src)
 		if (match) {
 			const choice = match[1].trim()
 			return {
@@ -151,11 +163,10 @@ const examEssay = {
 	name: 'exam-essay',
 	level: 'inline',
 	start(src) {
-		return src.match(/^\\/)?.index
+		return src.match(REGEX_BACKSLASH_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^\\exam-essay\{(.*?)\}/
-		const match = rule.exec(src)
+		const match = REGEX_EXAM_ESSAY.exec(src)
 		if (match) {
 			return {
 				type: 'exam-essay',
@@ -175,11 +186,10 @@ const examSectionClass = {
 	name: 'exam-section-class',
 	level: 'block',
 	start(src) {
-		return src.match(/^\\begin/)?.index
+		return src.match(REGEX_BEGIN_START)?.index
 	},
 	tokenizer(src, tokens) {
-		const rule = /^\\begin\{(.*?)\}([\S\s]*?)\\end\{\1\}/
-		const match = rule.exec(src)
+		const match = REGEX_SECTION_CLASS.exec(src)
 		if (match) {
 			return {
 				type: 'exam-section-class',

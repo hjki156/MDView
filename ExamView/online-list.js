@@ -8,12 +8,15 @@ function handleFileList(data) {
 	const selectMenu = document.createElement('select')
 	let list = data.trim().split('\n')
 	list.unshift('')
+	// Use DocumentFragment to batch DOM operations and reduce reflows
+	const fragment = document.createDocumentFragment()
 	list.forEach(e => {
 		const temp = document.createElement('option')
 		temp.value = e
 		temp.append(e.split('/').pop())
-		selectMenu.append(temp)
+		fragment.append(temp)
 	})
+	selectMenu.append(fragment)
 	selectMenu.addEventListener('change', handleSelected)
 	container.append(selectMenu)
 	document.getElementById('entry').after(container)
@@ -29,13 +32,9 @@ function handleSelected(e) {
 		return e.text()
 	}).then(data => {
 		document.getElementById('content').innerHTML = marked.parse(data)
-		/**
-		 * TODO: 常用代码复用问题…
-		 */
-		const parts = document.querySelectorAll('.exam-part')
-		parts.forEach(e => {
-			e.addEventListener('touchstart', handleCollapse)
-		})
+		// Use the shared helper function defined in index.js
+		// Note: This file must be loaded after index.js (see index.html script loading order)
+		attachCollapseListeners()
 	}).catch(err => {
 		console.error(err)
 	})
